@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuzykaCPT</title>
+<style>
+:root{--bg:#10111b;--panel:#1b1d2c;--text:#f7f7fb;--muted:#a9adc2;--accent:#9b7bff;--line:#34374e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#292044 0,#10111b 48%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:26px 18px 14px;text-align:center;position:relative}.account-link{position:absolute;right:20px;top:24px;background:#302a46;border:1px solid #62518d;color:white;padding:8px 14px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:14px;display:flex;align-items:center;gap:8px}.account-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;display:none}
+.logo{font-size:clamp(30px,6vw,48px);font-weight:800}.logo span{color:var(--accent)}.tag{color:var(--muted);margin-top:7px}
+main{width:min(920px,92%);margin:18px auto 50px}.card{background:rgba(27,29,44,.94);border:1px solid var(--line);border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 12px 35px #0003}
+.search-wrap{max-width:620px;margin:0 auto 18px;position:relative}.search{width:100%;padding:16px 18px 16px 48px;border-radius:15px;border:1px solid #494263;background:#171827;color:white;font-size:17px}.search-icon{position:absolute;left:17px;top:15px;font-size:20px}
+h2{font-size:20px;margin:0 0 15px}.song{display:flex;align-items:center;gap:14px;padding:13px 10px;border-bottom:1px solid var(--line)}.num{width:30px;color:var(--muted);font-weight:bold}.disc{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#7958dc,#d47bb7);display:grid;place-items:center;font-size:21px;flex-shrink:0}.song-info{flex:1;min-width:0}.song-title{font-weight:700}.artist{color:var(--muted);font-size:14px;margin-top:4px}
+button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:#6c4ee6;color:white;font-weight:bold;cursor:pointer}.play{background:#6c4ee6}.heart{background:#39334e;font-size:20px;padding:7px 10px}.heart.active{background:#632d51;color:#ff8db8}.small{padding:8px 11px;font-size:13px}.empty{display:none;text-align:center;color:#ffb6c1;padding:20px;font-weight:bold}
+label{color:var(--muted);font-size:14px}.field{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#141624;color:white;width:100%;margin:5px 0 12px}form{max-width:460px}.note{color:var(--muted);font-size:13px;line-height:1.5}.status{margin-top:10px;font-size:14px}
+.profile-edit{display:none;border-top:1px solid var(--line);margin-top:18px;padding-top:16px;gap:12px}.profile-preview{width:76px;height:76px;border-radius:50%;object-fit:cover;display:none}
+.nav-link{display:block;width:100%;text-align:left;background:#242038;border:1px solid #514477;margin:8px 0;padding:13px 15px}.nav-link span{float:right;color:#c9c1df}.view{display:none}.view.active{display:block}.back{background:#39334e;margin-bottom:12px}.playlist-row{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}.playlist-row strong{flex:1}.playlist-row button{padding:8px 10px}
+.player-dock{position:fixed;right:18px;bottom:18px;width:min(650px,calc(100vw - 28px));background:#242038;border:1px solid #62518d;border-radius:18px;padding:14px;box-shadow:0 12px 40px #0009;z-index:10;display:none}.player-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(155px,.8fr);gap:14px}.player-top{display:flex;align-items:center;gap:10px}.player-meta{flex:1;min-width:0}.player-meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player-meta span{display:block;color:var(--muted);font-size:13px;margin-top:3px}.player-video{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px}.queue{border-left:1px solid #48405f;padding-left:13px}.queue-item{display:block;width:100%;text-align:left;background:#302a46;margin:6px 0;font-size:12px}.player-action{display:block;text-align:center;margin-top:10px;background:#171523;color:#d9ceff;padding:10px;border-radius:10px;text-decoration:none}.player-dock.expanded{inset:0;width:100%;height:100%;border-radius:0;padding:24px;overflow:auto;background:#171522}.player-dock.expanded .player-layout{max-width:1200px;margin:20px auto;grid-template-columns:minmax(0,1fr) 280px;gap:24px}
+@media(max-width:600px){.card{padding:16px}.song{gap:9px}.player-dock{right:10px;bottom:10px}.player-layout{grid-template-columns:1fr}.queue{border-left:0;border-top:1px solid #48405f;padding:12px 0 0}.account-link{right:8px;top:8px}}
+</style>
+
+<style id="muzykacpt-neon-theme">
+:root{--bg:#070d2b;--panel:#111a3b;--text:#f7f8ff;--muted:#bdc9ef;--accent:#08d9ff;--line:#34477e}
+*{box-sizing:border-box}
+body{min-height:100vh;margin:0;padding-bottom:100px;background:radial-gradient(ellipse at 50% 0%,#173b83 0,#090d2c 48%,#180b3d 100%);color:var(--text);font-family:Arial,sans-serif}
+header{height:104px;padding:14px 28px;display:flex;align-items:center;gap:26px;text-align:left;position:relative;background:linear-gradient(90deg,#090d2c,#101b49 55%,#090d2c);border-bottom:3px solid #08cfff;box-shadow:0 4px 24px #00bfff88;z-index:5}
+.logo{font-size:clamp(28px,3vw,48px);font-weight:900;white-space:nowrap;text-shadow:0 0 16px #00cfff88}.logo span{color:#05dfff}
+.tag{display:none}
+.account-link{position:static;margin-left:auto;order:3;background:linear-gradient(135deg,#171c52,#24105b);border:2px solid #c400ff;box-shadow:0 0 18px #b000ff88;padding:7px 15px;border-radius:18px;font-size:17px}
+.account-avatar{width:36px;height:36px}
+.search-wrap{order:2;flex:1;max-width:560px;margin:0 auto}
+.search{border:2px solid #31569a;border-radius:30px;background:#050d2b;padding:15px 20px 15px 54px;font-size:18px;box-shadow:inset 0 0 12px #0008}
+.search-icon{left:20px;top:14px}
+.app-layout{display:grid;grid-template-columns:255px minmax(420px,1fr) 370px;gap:14px;max-width:1800px;margin:12px auto;padding:0 14px}
+.sidebar{min-height:calc(100vh - 220px);padding:16px 10px;background:linear-gradient(180deg,#121a48,#090e2b);border-right:2px solid #3155a2;box-shadow:inset -8px 0 22px #09052a}
+.sidebar .nav-link{border:0;background:transparent;color:#e3eaff;font-size:18px;padding:17px 15px;border-radius:14px;margin:5px 0}
+.sidebar .nav-link:hover,.sidebar .nav-link.selected{background:linear-gradient(100deg,#04cfff,#0876ff);box-shadow:0 0 16px #00bfff99}
+.sidebar .create-side{width:100%;margin-bottom:20px;padding:18px;background:linear-gradient(100deg,#b400ff,#6e00ff);font-size:20px;box-shadow:0 0 20px #a000ff77}
+.sidebar .side-foot{margin-top:24px;padding-top:20px;border-top:1px solid #53639a;color:#a8c8ff;line-height:2.5}
+main{width:auto;max-width:none;margin:0;padding:0;min-width:0}
+.center-column{min-width:0}
+.right-rail{min-width:0;padding-top:150px}
+.card{background:linear-gradient(145deg,rgba(17,25,59,.97),rgba(9,15,42,.98));border:2px solid #5366a0;border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 0 18px #1b7bff44}
+#libraryView{min-height:520px}
+#libraryView h2{font-size:24px;border-bottom:1px solid #34477e;padding-bottom:12px}
+.song{display:grid;grid-template-columns:34px 70px minmax(100px,1fr) 56px 55px 140px;gap:10px;padding:5px 8px;min-height:50px;border-bottom:1px solid #28375f;align-items:center}
+.song:hover{background:#1b2c5a}
+.num{font-size:20px;color:#eaf2ff}
+.disc{width:66px;height:42px;border-radius:8px;background:linear-gradient(135deg,#f0009b,#0746a8);font-size:20px}
+.song-info{display:contents}
+.song-title{grid-column:auto;font-size:16px;font-weight:700}
+.artist{display:none}
+button{border-radius:11px;background:linear-gradient(135deg,#078dff,#0061df);box-shadow:0 3px 10px #006dff55}
+.play{padding:9px 10px;border-radius:50%;width:42px;height:42px;font-size:0}
+.play:after{content:"▶";font-size:18px}
+.heart{background:transparent;box-shadow:none;font-size:28px;padding:4px;color:#dce7ff}
+.heart.active{background:transparent;color:#ff174c}
+.song .small{font-size:14px;padding:9px 10px;white-space:nowrap}
+#empty{color:#ffb6c1}
+.right-rail .card h2{font-size:22px}
+.right-rail button{width:100%;margin:5px 0;padding:13px}
+.right-rail .nav-link{background:#101a43;border:1px solid #314779;text-align:left}
+.right-rail .nav-link span{float:right}
+#accountCard{display:none}
+.view{display:none}
+.view.active{display:block}
+#playlistsView,#favoritesView{grid-column:2}
+.player-dock{display:block;right:0;bottom:0;width:100%;border-radius:0;border:0;border-top:2px solid #267cff;background:linear-gradient(90deg,#111a43,#080e2a);padding:12px 24px;box-shadow:0 -8px 28px #050a24;z-index:20}
+.player-layout{grid-template-columns:minmax(0,1fr);max-width:1400px;margin:auto}
+.player-layout>div:first-child{display:grid;grid-template-columns:70px minmax(180px,1fr) auto auto;align-items:center;gap:14px}
+.player-top{display:contents}
+.player-top .disc{width:64px;height:64px}
+.player-meta strong{font-size:17px}
+.player-meta span{font-size:14px}
+#videoArea{display:none}
+.player-action{display:none}
+.queue{display:none}
+.player-dock.expanded{inset:0;width:100%;height:100%;padding:24px;background:#080d27}
+.player-dock.expanded .player-layout{max-width:1200px;grid-template-columns:minmax(0,1fr) 280px}
+.player-dock.expanded #videoArea{display:block;grid-column:1/-1}
+.player-dock.expanded .player-video{height:min(65vh,700px)}
+.player-dock.expanded .queue{display:block}
+footer{display:none}
+@media(max-width:1150px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.right-rail{grid-column:2;padding-top:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.song{grid-template-columns:28px 54px minmax(90px,1fr) 42px 42px 120px}.disc{width:52px}}
+@media(max-width:720px){header{height:auto;flex-wrap:wrap;padding:12px}.logo{font-size:28px}.search-wrap{order:4;flex-basis:100%;max-width:none}.account-link{font-size:13px}.app-layout{display:block;padding:0 8px}.sidebar{min-height:0;display:flex;overflow:auto;padding:6px;border:0}.sidebar .create-side{min-width:110px;margin:0 5px 0 0;padding:10px}.sidebar .nav-link{min-width:max-content;margin:0 4px;padding:11px;font-size:14px}.sidebar .side-foot{display:none}.right-rail{display:block;padding:0}.song{grid-template-columns:24px 42px minmax(80px,1fr) 38px 38px;gap:5px}.song .small{grid-column:3/-1;justify-self:start}.disc{width:40px;height:38px}.song-title{font-size:13px}.player-dock{padding:8px}.player-layout>div:first-child{grid-template-columns:46px minmax(100px,1fr) auto auto}.player-top .disc{width:44px;height:44px}}
+</style>
+
+
+<style id="muzykacpt-video-thumbnails">
+.song .disc{position:relative;overflow:hidden;background:#080d24}
+.song .disc img{width:100%;height:100%;object-fit:cover;display:block}
+.song .disc .yt-mark{position:absolute;right:2px;bottom:2px;background:#f00;color:white;font-size:9px;font-weight:900;padding:1px 3px;border-radius:3px;box-shadow:0 1px 4px #000}
+.song .disc{font-size:0}
+.player-video{display:block;width:100%;max-height:210px;aspect-ratio:16/9;margin-top:8px}
+.player-dock:not(.expanded) #videoArea{display:block;position:absolute;right:24px;top:10px;width:210px}
+.player-dock:not(.expanded) .player-layout>div:first-child{padding-right:225px}
+.player-dock:not(.expanded) #videoArea .player-video{width:100%;height:auto;max-height:118px;margin:0}
+.player-dock.expanded #videoArea{display:block}
+@media(max-width:720px){.player-dock:not(.expanded) #videoArea{display:none}.player-dock:not(.expanded) .player-layout>div:first-child{padding-right:0}}
+</style>
+
+
+<style id="queen-video-preview-style">
+.queen-preview{width:100%;height:100%;min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#fff;background:radial-gradient(circle at 50% 10%,#59408f,#15132f 65%,#080b1b);padding:3px;box-sizing:border-box;text-align:center}
+.queen-word{font-size:10px;font-weight:1000;letter-spacing:2px;color:#f6d77a}
+.queen-song{font-size:7px;line-height:1.1;max-height:20px;overflow:hidden}
+.queen-play{font-size:13px;color:#fff}
+.queen-player-preview{margin-top:10px;min-height:150px;padding:20px;box-sizing:border-box;border:1px solid #a68bdb;border-radius:12px;background:radial-gradient(circle at 50% 15%,#554080,#17132e 65%,#080b1b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-decoration:none;text-align:center}
+.queen-player-preview strong{font-size:30px;letter-spacing:7px;color:#f6d77a}
+.queen-player-preview span{font-size:16px}
+.queen-player-preview b{background:#e11d48;padding:9px 14px;border-radius:8px;font-size:12px}
+</style>
+
+<style id="artist-preview-artwork">
+.artist-preview{width:100%;height:100%;min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#fff;background:linear-gradient(145deg,#293b72,#17132e 65%,#080b1b);padding:3px;box-sizing:border-box;text-align:center}
+.artist-preview-name{font-size:8px;font-weight:1000;letter-spacing:1px;color:#f5d98b;text-transform:uppercase}
+.artist-preview-song{font-size:7px;line-height:1.1;max-height:20px;overflow:hidden}
+.artist-preview-play{font-size:13px;color:white}
+.artist-player-preview{margin-top:10px;min-height:150px;padding:20px;box-sizing:border-box;border:1px solid #a68bdb;border-radius:12px;background:linear-gradient(145deg,#293b72,#17132e 65%,#080b1b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-decoration:none;text-align:center}
+.artist-player-preview strong{font-size:26px;letter-spacing:3px;color:#f6d77a}
+.artist-player-preview span{font-size:16px}
+.artist-player-preview b{background:#e11d48;padding:9px 14px;border-radius:8px;font-size:12px}
+</style>
+
+<style id="real-artist-cover-style">
+.song .disc a{display:block;width:100%;height:100%;position:relative}
+.song .disc img{width:100%;height:100%;object-fit:cover;display:block}
+.song .disc .yt-mark{position:absolute;right:2px;bottom:2px;background:#e11d48;color:white;font-size:8px;font-weight:900;padding:2px 4px;border-radius:3px}
+.artist-player-preview .player-cover{width:100%;max-width:230px;max-height:160px;object-fit:contain;border-radius:8px}
+.artist-player-preview{overflow:hidden}
+</style>
+</head>
+<body>
+<header>
+<a class="account-link" id="accountLink" href="#accountCard"><img class="account-avatar" id="accountAvatar" alt=""><span id="accountLinkText">Zaloguj się</span></a>
+<div class="logo">🎧 Muzyka<span>CPT</span></div><div class="tag">Twoja muzyczna biblioteka</div>
+</header>
+<main>
+<div class="search-wrap"><span class="search-icon">🔍</span><input id="search" class="search" type="search" placeholder="Wyszukaj piosenkę..." aria-label="Wyszukaj piosenkę"></div>
+<section class="card" id="libraryView"><h2 id="libraryHeading">🎵 Biblioteka piosenek — 687 utworów</h2><div class="card" id="catalogImporter" style="margin:0 0 14px;padding:14px;background:#091536;border-color:#087dca"><strong>🎶 Rozbuduj bibliotekę do 10 000 utworów</strong><p class="note">Dodaje prawdziwe nagrania z publicznego katalogu muzycznego online. Każdy utwór otrzymuje okładkę albumu; istniejące miniatury teledysków pozostają bez zmian.</p><button id="loadTo10000" type="button">＋ Uzupełnij do 10 000 piosenek</button><div id="catalogStatus" class="status" aria-live="polite">W bibliotece jest 687 utworów.</div></div><div id="songs"></div><div id="empty" class="empty">Nie takiej piosenki</div></section>
+<section class="card" id="accountCard"><h2>👤 Konto</h2>
+<form id="accountForm"><label for="username">Nazwa</label><input class="field" id="username" maxlength="24" required placeholder="Wpisz nazwę"><label for="age">Wiek</label><input class="field" id="age" type="number" min="8" max="120" required placeholder="Wpisz wiek"><button type="submit">Zaloguj się / utwórz konto</button></form>
+<button id="logoutButton" type="button" style="display:none;margin-top:10px;background:#514477">Wyloguj się</button><div id="accountStatus" class="status"></div>
+<div id="profileEdit" class="profile-edit"><h2>✏️ Edytuj konto</h2><img id="profilePreview" class="profile-preview" alt="Podgląd zdjęcia"><label for="newProfileName">Zmień nazwę</label><input class="field" id="newProfileName" maxlength="24" placeholder="Nowa nazwa"><label for="profilePhoto">Dodaj lub zmień zdjęcie</label><input class="field" id="profilePhoto" type="file" accept="image/*"><button id="saveProfile" type="button">Zapisz zmiany</button><div id="profileStatus" class="status"></div></div>
+<p class="note">Logowanie pozostaje aktywne przez 30 dni. Konto i zdjęcie są przechowywane lokalnie w tej przeglądarce na tym urządzeniu.</p>
+</section>
+<section class="card" id="googleSyncCard"><h2>☁️ Synchronizacja Google</h2>
+<p class="note">Po połączeniu z Google playlisty i ulubione będą kopiowane do prywatnego folderu danych aplikacji na Twoim Dysku Google. Dzięki temu możesz odzyskać je na innym urządzeniu po ponownym połączeniu.</p>
+<label for="googleClientId">Identyfikator klienta Google (OAuth)</label><input class="field" id="googleClientId" placeholder="Wklej identyfikator klienta Google">
+<button type="button" id="googleConnect">Połącz z Google</button> <button type="button" id="googleSyncNow" style="background:#514477" disabled>Synchronizuj teraz</button>
+<div class="status" id="googleSyncStatus" aria-live="polite">Nie połączono z Google. Najpierw trzeba skonfigurować bezpłatny identyfikator OAuth.</div>
+<details style="margin-top:12px"><summary style="cursor:pointer;color:#9bdcff">Jak uzyskać identyfikator Google?</summary><ol class="note"><li>Otwórz <a href="https://console.cloud.google.com/" target="_blank" rel="noopener" style="color:#9bdcff">Google Cloud Console</a>.</li><li>Utwórz projekt i włącz <b>Google Drive API</b>.</li><li>Skonfiguruj ekran zgody OAuth i utwórz identyfikator OAuth typu <b>Aplikacja internetowa</b>.</li><li>Dodaj adres strony, z której uruchamiasz MuzykaCPT, do dozwolonych źródeł JavaScript. Plik uruchamiany lokalnie może wymagać uruchomienia przez localhost.</li><li>Wklej identyfikator klienta do pola powyżej i kliknij „Połącz z Google”.</li></ol><p class="note">Nie wpisuj tutaj hasła do Google. MuzykaCPT korzysta z oficjalnego okna logowania Google. Sam plik HTML nie może samodzielnie utworzyć połączenia bez konfiguracji OAuth.</p></details>
+</section>
+<section class="card"><h2>📚 Twoja biblioteka</h2><button class="nav-link" id="openPlaylists">📂 Playlisty <span>›</span></button><button class="nav-link" id="openFavorites">❤️ Ulubione <span>›</span></button></section>
+<section class="card view" id="playlistsView"><button class="back" id="backFromPlaylists">← Wróć</button><h2>📂 Playlisty</h2><p class="note" id="playlistOwner">Konto MuzykaCPT</p><button id="createPlaylist">＋ Utwórz (4 darmowe)</button><div id="playlistList"></div><div id="playlistDetail" style="display:none"><button class="back" id="backToPlaylistList">← Wszystkie playlisty</button><h2 id="playlistDetailTitle"></h2><div id="playlistSongs"></div></div></section>
+<section class="card view" id="favoritesView"><button class="back" id="backFromFavorites">← Wróć</button><h2>❤️ Ulubione</h2><div id="favoriteSongs"></div></section>
+<footer>MuzykaCPT • Prototyp HTML</footer>
+</main>
+<aside id="playerDock" class="player-dock"><div class="player-layout"><div><div class="player-top"><div class="disc">♫</div><div class="player-meta"><strong id="playerTitle">Tytuł piosenki</strong><span id="playerArtist">Wykonawca</span></div><button id="fullscreenPlayer" class="small">⛶</button><button id="closePlayer" class="small">✕</button></div><div id="videoArea"></div><a id="youtubeLink" class="player-action" target="_blank" rel="noopener">Otwórz na YouTube ↗</a></div><div class="queue"><h3>⏭ Kolejne piosenki</h3><div id="queueList"></div></div></div></aside>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const tracks=[
+["Tam słońce gdzie my","Wiktor Dyduła","fRJcsG7nmtE"],
+["Hot N Cold","Katy Perry","kTHNpusq654"],
+["Enemy","Imagine Dragons","6IWrORzclWk"],
+["Miłość w Zakopanem","Sławomir","n2hJA78YuWw"],
+["Ptyś złoto","YouTube","UcCITW0HOoM"],
+["Breakthru","Queen","CEjU9KVABao"],
+["Sweterki w reniferki","Michał Wiśniewski","ZD5aAcOXUH8"],
+["Jest taki dzień","Nie podano wykonawcy","Dv7HQF8Pw1Y"],
+["Niepokonani","Perfect","HZ8qBioPlHE"],
+["Zanim pójdę","Nie podano wykonawcy","T7Bo8ZgRcuQ"],
+["Sharks","Imagine Dragons","Te3_VlimRw0"],
+["Don't Stop Me Now","Queen","HgzGwKwLmgM"],
+["Dzięki, że jesteś","Lanberry, Tribbs","7VLShc83YE0"],
+["Steve's Lava Chicken","Jack Black","41O_MydqxTU"],
+["All I Want for Christmas Is You","Mariah Carey","yXQViRx6GMY"],
+["Last Christmas","Wham!","E8gmARGvPlI"],
+["Santa Tell Me","Ariana Grande","nlR0MkrRklg"],
+["Mistletoe","Justin Bieber","LUjn3RpkcKY"],
+["Snowman","Sia","gset79KMmt0"],
+["It's Beginning to Look a Lot Like Christmas","Michael Bublé","QJ5DOWPGxwg"],
+["Feliz Navidad","José Feliciano",""],
+["Rockin' Around the Christmas Tree","Brenda Lee",""],
+["Happy Xmas (War Is Over)","John Lennon & Yoko Ono",""],
+["Do They Know It's Christmas?","Band Aid",""],
+["Let It Snow! Let It Snow! Let It Snow!","Dean Martin",""],
+["Jingle Bell Rock","Bobby Helms",""],
+["Driving Home for Christmas","Chris Rea",""],
+["Wonderful Christmastime","Paul McCartney",""],
+["Underneath the Tree","Kelly Clarkson",""],
+["Thank God It's Christmas","Queen",""],
+["Keep Yourself Alive", "Queen", "JofwEB9g1zg"],
+["Doing All Right", "Queen", ""],
+["Great King Rat", "Queen", ""],
+["My Fairy King", "Queen", ""],
+["Liar", "Queen", ""],
+["The Night Comes Down", "Queen", ""],
+["Modern Times Rock 'n' Roll", "Queen", ""],
+["Son and Daughter", "Queen", ""],
+["Jesus", "Queen", ""],
+["Seven Seas of Rhye", "Queen", ""],
+["Procession", "Queen", ""],
+["Father to Son", "Queen", ""],
+["White Queen (As It Began)", "Queen", ""],
+["Some Day One Day", "Queen", ""],
+["The Loser in the End", "Queen", ""],
+["Ogre Battle", "Queen", ""],
+["The Fairy Feller's Master-Stroke", "Queen", ""],
+["Nevermore", "Queen", ""],
+["The March of the Black Queen", "Queen", ""],
+["Funny How Love Is", "Queen", ""],
+["Brighton Rock", "Queen", ""],
+["Killer Queen", "Queen", "2ZBtPf7FOoM"],
+["Tenement Funster", "Queen", ""],
+["Flick of the Wrist", "Queen", ""],
+["Lily of the Valley", "Queen", ""],
+["Now I'm Here", "Queen", ""],
+["In the Lap of the Gods", "Queen", ""],
+["Stone Cold Crazy", "Queen", ""],
+["Dear Friends", "Queen", ""],
+["Misfire", "Queen", ""],
+["Bring Back That Leroy Brown", "Queen", ""],
+["She Makes Me (Stormtrooper in Stilettos)", "Queen", ""],
+["In the Lap of the Gods... Revisited", "Queen", ""],
+["Death on Two Legs (Dedicated to...)", "Queen", ""],
+["Lazing on a Sunday Afternoon", "Queen", ""],
+["I'm in Love with My Car", "Queen", ""],
+["You're My Best Friend", "Queen", "HaZpZQG2z10"],
+["'39", "Queen", ""],
+["Sweet Lady", "Queen", ""],
+["Seaside Rendezvous", "Queen", ""],
+["The Prophet's Song", "Queen", ""],
+["Love of My Life", "Queen", "sUJkCXE4sAA"],
+["Good Company", "Queen", ""],
+["Bohemian Rhapsody", "Queen", "fJ9rUzIMcZQ"],
+["God Save the Queen", "Queen", ""],
+["Tie Your Mother Down", "Queen", ""],
+["You Take My Breath Away", "Queen", ""],
+["Long Away", "Queen", ""],
+["The Millionaire Waltz", "Queen", ""],
+["You and I", "Queen", ""],
+["Somebody to Love", "Queen", "kijpcUv-b8M"],
+["White Man", "Queen", ""],
+["Good Old-Fashioned Lover Boy", "Queen", ""],
+["Drowse", "Queen", ""],
+["Teo Torriatte (Let Us Cling Together)", "Queen", ""],
+["We Will Rock You", "Queen", "-tJYN-eG1zk"],
+["We Are the Champions", "Queen", "04854XqcfCY"],
+["Sheer Heart Attack", "Queen", ""],
+["All Dead, All Dead", "Queen", ""],
+["Spread Your Wings", "Queen", ""],
+["Fight from the Inside", "Queen", ""],
+["Get Down, Make Love", "Queen", ""],
+["Sleeping on the Sidewalk", "Queen", ""],
+["Who Needs You", "Queen", ""],
+["It's Late", "Queen", ""],
+["My Melancholy Blues", "Queen", ""],
+["Mustapha", "Queen", ""],
+["Fat Bottomed Girls", "Queen", "VMnjF1O4eH0"],
+["Jealousy", "Queen", ""],
+["Bicycle Race", "Queen", ""],
+["If You Can't Beat Them", "Queen", ""],
+["Let Me Entertain You", "Queen", ""],
+["Dead on Time", "Queen", ""],
+["In Only Seven Days", "Queen", ""],
+["Dreamer's Ball", "Queen", ""],
+["Fun It", "Queen", ""],
+["Leaving Home Ain't Easy", "Queen", ""],
+["Don't Stop Me Now", "Queen", ""],
+["More of That Jazz", "Queen", ""],
+["Play the Game", "Queen", ""],
+["Dragon Attack", "Queen", ""],
+["Another One Bites the Dust", "Queen", "rY0WxgSXdEE"],
+["Need Your Loving Tonight", "Queen", ""],
+["Crazy Little Thing Called Love", "Queen", "zO6D_BAuYCI"],
+["Rock It (Prime Jive)", "Queen", ""],
+["Don't Try Suicide", "Queen", ""],
+["Sail Away Sweet Sister", "Queen", ""],
+["Coming Soon", "Queen", ""],
+["Save Me", "Queen", ""],
+["Flash's Theme", "Queen", ""],
+["In the Space Capsule (The Love Theme)", "Queen", ""],
+["Ming's Theme (In the Court of Ming the Merciless)", "Queen", ""],
+["The Ring (Hypnotic Seduction of Dale)", "Queen", ""],
+["Football Fight", "Queen", ""],
+["In the Death Cell (Love Theme Reprise)", "Queen", ""],
+["Execution of Flash", "Queen", ""],
+["The Kiss (Aura Resurrects Flash)", "Queen", ""],
+["Arboria (Planet of the Tree Men)", "Queen", ""],
+["Escape from the Swamp", "Queen", ""],
+["Flash to the Rescue", "Queen", ""],
+["Vultan's Theme (Attack of the Hawk Men)", "Queen", ""],
+["Battle Theme", "Queen", ""],
+["The Wedding March", "Queen", ""],
+["Marriage of Dale and Ming (And Flash Approaching)", "Queen", ""],
+["Crash Dive on Mingo City", "Queen", ""],
+["Flash's Theme Reprise (Victory Celebrations)", "Queen", ""],
+["The Hero", "Queen", ""],
+["Staying Power", "Queen", ""],
+["Dancer", "Queen", ""],
+["Back Chat", "Queen", ""],
+["Body Language", "Queen", ""],
+["Action This Day", "Queen", ""],
+["Put Out the Fire", "Queen", ""],
+["Life Is Real (Song for Lennon)", "Queen", ""],
+["Calling All Girls", "Queen", ""],
+["Las Palabras de Amor (The Words of Love)", "Queen", ""],
+["Cool Cat", "Queen", ""],
+["Under Pressure", "Queen", "a01QQZyl-_I"],
+["Radio Ga Ga", "Queen", "azdwsXLmrHE"],
+["Tear It Up", "Queen", ""],
+["It's a Hard Life", "Queen", ""],
+["Man on the Prowl", "Queen", ""],
+["Machines (Or 'Back to Humans')", "Queen", ""],
+["I Want to Break Free", "Queen", "f4Mc-NYPHaQ"],
+["Keep Passing the Open Windows", "Queen", ""],
+["Hammer to Fall", "Queen", ""],
+["Is This the World We Created...?", "Queen", ""],
+["One Vision", "Queen", ""],
+["A Kind of Magic", "Queen", "0p_1QSUsbsM"],
+["One Year of Love", "Queen", ""],
+["Pain Is So Close to Pleasure", "Queen", ""],
+["Friends Will Be Friends", "Queen", ""],
+["Who Wants to Live Forever", "Queen", ""],
+["Gimme the Prize (Kurgan's Theme)", "Queen", ""],
+["Don't Lose Your Head", "Queen", ""],
+["Princes of the Universe", "Queen", ""],
+["Party", "Queen", ""],
+["Khashoggi's Ship", "Queen", ""],
+["The Miracle", "Queen", ""],
+["I Want It All", "Queen", ""],
+["The Invisible Man", "Queen", ""],
+["Breakthru", "Queen", ""],
+["Rain Must Fall", "Queen", ""],
+["Scandal", "Queen", ""],
+["My Baby Does Me", "Queen", ""],
+["Was It All Worth It", "Queen", ""],
+["Innuendo", "Queen", ""],
+["I'm Going Slightly Mad", "Queen", ""],
+["Headlong", "Queen", ""],
+["I Can't Live with You", "Queen", ""],
+["Don't Try So Hard", "Queen", ""],
+["Ride the Wild Wind", "Queen", ""],
+["All God's People", "Queen", ""],
+["These Are the Days of Our Lives", "Queen", "Y1D3a5eDJIs"],
+["Delilah", "Queen", ""],
+["The Hitman", "Queen", ""],
+["Bijou", "Queen", ""],
+["The Show Must Go On", "Queen", "t99KH0TR-J4"],
+["It's a Beautiful Day", "Queen", ""],
+["Made in Heaven", "Queen", ""],
+["Let Me Live", "Queen", ""],
+["Mother Love", "Queen", ""],
+["My Life Has Been Saved", "Queen", ""],
+["I Was Born to Love You", "Queen", ""],
+["Heaven for Everyone", "Queen", ""],
+["Too Much Love Will Kill You", "Queen", ""],
+["You Don't Fool Me", "Queen", ""],
+["A Winter's Tale", "Queen", ""],
+["It's a Beautiful Day (Reprise)", "Queen", ""],
+["Yeah", "Queen", ""],
+["We Will Rock You (Live — Live Killers)", "Queen", ""],
+["Let Me Entertain You (Live — Live Killers)", "Queen", ""],
+["Death on Two Legs (Live — Live Killers)", "Queen", ""],
+["Killer Queen (Live — Live Killers)", "Queen", ""],
+["Bicycle Race (Live — Live Killers)", "Queen", ""],
+["I'm in Love with My Car (Live — Live Killers)", "Queen", ""],
+["Get Down, Make Love (Live — Live Killers)", "Queen", ""],
+["You're My Best Friend (Live — Live Killers)", "Queen", ""],
+["Now I'm Here (Live — Live Killers)", "Queen", ""],
+["Dreamer's Ball (Live — Live Killers)", "Queen", ""],
+["Love of My Life (Live — Live Killers)", "Queen", ""],
+["'39 (Live — Live Killers)", "Queen", ""],
+["Keep Yourself Alive (Live — Live Killers)", "Queen", ""],
+["Don't Stop Me Now (Live — Live Killers)", "Queen", ""],
+["Spread Your Wings (Live — Live Killers)", "Queen", ""],
+["Brighton Rock (Live — Live Killers)", "Queen", ""],
+["Bohemian Rhapsody (Live — Live Killers)", "Queen", ""],
+["Tie Your Mother Down (Live — Live Killers)", "Queen", ""],
+["Sheer Heart Attack (Live — Live Killers)", "Queen", ""],
+["We Are the Champions (Live — Live Killers)", "Queen", ""],
+["God Save the Queen (Live — Live Killers)", "Queen", ""],
+["One Vision (Live — Live Magic)", "Queen", ""],
+["Tie Your Mother Down (Live — Live Magic)", "Queen", ""],
+["Seven Seas of Rhye (Live — Live Magic)", "Queen", ""],
+["A Kind of Magic (Live — Live Magic)", "Queen", ""],
+["Under Pressure (Live — Live Magic)", "Queen", ""],
+["Another One Bites the Dust (Live — Live Magic)", "Queen", ""],
+["I Want to Break Free (Live — Live Magic)", "Queen", ""],
+["Is This the World We Created...? (Live — Live Magic)", "Queen", ""],
+["Bohemian Rhapsody (Live — Live Magic)", "Queen", ""],
+["Hammer to Fall (Live — Live Magic)", "Queen", ""],
+["Radio Ga Ga (Live — Live Magic)", "Queen", ""],
+["We Will Rock You (Live — Live Magic)", "Queen", ""],
+["Friends Will Be Friends (Live — Live Magic)", "Queen", ""],
+["We Are the Champions (Live — Live Magic)", "Queen", ""],
+["God Save the Queen (Live — Live Magic)", "Queen", ""],
+["My Fairy King (Live — At the Beeb)", "Queen", ""],
+["Keep Yourself Alive (Live — At the Beeb)", "Queen", ""],
+["Doing All Right (Live — At the Beeb)", "Queen", ""],
+["Liar (Live — At the Beeb)", "Queen", ""],
+["Ogre Battle (Live — At the Beeb)", "Queen", ""],
+["Great King Rat (Live — At the Beeb)", "Queen", ""],
+["Modern Times Rock 'n' Roll (Live — At the Beeb)", "Queen", ""],
+["Son and Daughter (Live — At the Beeb)", "Queen", ""],
+["One Vision (Live — Live at Wembley '86)", "Queen", ""],
+["Tie Your Mother Down (Live — Live at Wembley '86)", "Queen", ""],
+["In the Lap of the Gods (Live — Live at Wembley '86)", "Queen", ""],
+["Seven Seas of Rhye (Live — Live at Wembley '86)", "Queen", ""],
+["Tear It Up (Live — Live at Wembley '86)", "Queen", ""],
+["A Kind of Magic (Live — Live at Wembley '86)", "Queen", ""],
+["Under Pressure (Live — Live at Wembley '86)", "Queen", ""],
+["Another One Bites the Dust (Live — Live at Wembley '86)", "Queen", ""],
+["Who Wants to Live Forever (Live — Live at Wembley '86)", "Queen", ""],
+["I Want to Break Free (Live — Live at Wembley '86)", "Queen", ""],
+["Impromptu (Live — Live at Wembley '86)", "Queen", ""],
+["Brighton Rock Solo (Live — Live at Wembley '86)", "Queen", ""],
+["Now I'm Here (Live — Live at Wembley '86)", "Queen", ""],
+["Love of My Life (Live — Live at Wembley '86)", "Queen", ""],
+["Is This the World We Created (Live — Live at Wembley '86)", "Queen", ""],
+["Baby I Don't Care (Live — Live at Wembley '86)", "Queen", ""],
+["Hello Mary Lou (Goodbye Heart) (Live — Live at Wembley '86)", "Queen", ""],
+["Tutti Frutti (Live — Live at Wembley '86)", "Queen", ""],
+["Gimme Some Lovin' (Live — Live at Wembley '86)", "Queen", ""],
+["Bohemian Rhapsody (Live — Live at Wembley '86)", "Queen", ""],
+["Hammer to Fall (Live — Live at Wembley '86)", "Queen", ""],
+["Crazy Little Thing Called Love (Live — Live at Wembley '86)", "Queen", ""],
+["Big Spender (Live — Live at Wembley '86)", "Queen", ""],
+["Radio Ga Ga (Live — Live at Wembley '86)", "Queen", ""],
+["We Will Rock You (Live — Live at Wembley '86)", "Queen", ""],
+["Friends Will Be Friends (Live — Live at Wembley '86)", "Queen", ""],
+["We Are the Champions (Live — Live at Wembley '86)", "Queen", ""],
+["God Save the Queen (Live — Live at Wembley '86)", "Queen", ""],
+["Flash (Live — Live at the Bowl)", "Queen", ""],
+["The Hero (Live — Live at the Bowl)", "Queen", ""],
+["We Will Rock You (Live — Live at the Bowl)", "Queen", ""],
+["Action This Day (Live — Live at the Bowl)", "Queen", ""],
+["Play the Game (Live — Live at the Bowl)", "Queen", ""],
+["Staying Power (Live — Live at the Bowl)", "Queen", ""],
+["Somebody to Love (Live — Live at the Bowl)", "Queen", ""],
+["Now I'm Here (Live — Live at the Bowl)", "Queen", ""],
+["Dragon Attack (Live — Live at the Bowl)", "Queen", ""],
+["Now I'm Here (Reprise) (Live — Live at the Bowl)", "Queen", ""],
+["Love of My Life (Live — Live at the Bowl)", "Queen", ""],
+["Save Me (Live — Live at the Bowl)", "Queen", ""],
+["Back Chat (Live — Live at the Bowl)", "Queen", ""],
+["Get Down, Make Love (Live — Live at the Bowl)", "Queen", ""],
+["Guitar Solo (Live — Live at the Bowl)", "Queen", ""],
+["Under Pressure (Live — Live at the Bowl)", "Queen", ""],
+["Fat Bottomed Girls (Live — Live at the Bowl)", "Queen", ""],
+["Crazy Little Thing Called Love (Live — Live at the Bowl)", "Queen", ""],
+["Bohemian Rhapsody (Live — Live at the Bowl)", "Queen", ""],
+["Tie Your Mother Down (Live — Live at the Bowl)", "Queen", ""],
+["Another One Bites the Dust (Live — Live at the Bowl)", "Queen", ""],
+["Sheer Heart Attack (Live — Live at the Bowl)", "Queen", ""],
+["We Are the Champions (Live — Live at the Bowl)", "Queen", ""],
+["God Save the Queen (Live — Live at the Bowl)", "Queen", ""],
+["We Will Rock You (Fast) (Live — Rock Montreal)", "Queen", ""],
+["Let Me Entertain You (Live — Rock Montreal)", "Queen", ""],
+["Play the Game (Live — Rock Montreal)", "Queen", ""],
+["Somebody to Love (Live — Rock Montreal)", "Queen", ""],
+["Killer Queen (Live — Rock Montreal)", "Queen", ""],
+["I'm in Love with My Car (Live — Rock Montreal)", "Queen", ""],
+["Get Down, Make Love (Live — Rock Montreal)", "Queen", ""],
+["Save Me (Live — Rock Montreal)", "Queen", ""],
+["Now I'm Here (Live — Rock Montreal)", "Queen", ""],
+["Dragon Attack (Live — Rock Montreal)", "Queen", ""],
+["Now I'm Here (Reprise) (Live — Rock Montreal)", "Queen", ""],
+["Love of My Life (Live — Rock Montreal)", "Queen", ""],
+["Under Pressure (Live — Rock Montreal)", "Queen", ""],
+["Keep Yourself Alive (Live — Rock Montreal)", "Queen", ""],
+["Drum and Tympani Solo (Live — Rock Montreal)", "Queen", ""],
+["Guitar Solo (Live — Rock Montreal)", "Queen", ""],
+["Flash (Live — Rock Montreal)", "Queen", ""],
+["The Hero (Live — Rock Montreal)", "Queen", ""],
+["Crazy Little Thing Called Love (Live — Rock Montreal)", "Queen", ""],
+["Jailhouse Rock (Live — Rock Montreal)", "Queen", ""],
+["Bohemian Rhapsody (Live — Rock Montreal)", "Queen", ""],
+["Tie Your Mother Down (Live — Rock Montreal)", "Queen", ""],
+["Another One Bites the Dust (Live — Rock Montreal)", "Queen", ""],
+["Sheer Heart Attack (Live — Rock Montreal)", "Queen", ""],
+["We Will Rock You (Live — Rock Montreal)", "Queen", ""],
+["We Are the Champions (Live — Rock Montreal)", "Queen", ""],
+["God Save the Queen (Live — Rock Montreal)", "Queen", ""],
+["One Vision (Live — Live in Budapest)", "Queen", ""],
+["Tie Your Mother Down (Live — Live in Budapest)", "Queen", ""],
+["In the Lap of the Gods... Revisited (Live — Live in Budapest)", "Queen", ""],
+["Seven Seas of Rhye (Live — Live in Budapest)", "Queen", ""],
+["Tear It Up (Live — Live in Budapest)", "Queen", ""],
+["A Kind of Magic (Live — Live in Budapest)", "Queen", ""],
+["Under Pressure (Live — Live in Budapest)", "Queen", ""],
+["Lokomotywa z ogłoszenia", "Perfect", ""],
+["Chcemy być sobą", "Perfect", ""],
+["Obracam w palcach złoty pieniądz", "Perfect", ""],
+["Bla, bla, bla", "Perfect", ""],
+["Niewiele ci mogę dać", "Perfect", ""],
+["Bażancie życie", "Perfect", ""],
+["Ale wkoło jest wesoło", "Perfect", ""],
+["Nie igraj ze mną wtedy, kiedy gram", "Perfect", ""],
+["Nie płacz Ewka", "Perfect", ""],
+["Po co", "Perfect", ""],
+["Opanuj się", "Perfect", ""],
+["Pepe wróć", "Perfect", ""],
+["Co za hałas, co za szum", "Perfect", ""],
+["Druga czytanka dla Janka", "Perfect", ""],
+["Idź precz", "Perfect", ""],
+["Pocztówka do państwa Jareckich", "Perfect", ""],
+["Autobiografia", "Perfect", ""],
+["Akysz, biała mysz", "Perfect", ""],
+["Nie bój się tego wszystkiego", "Perfect", ""],
+["Wyspa, drzewo, zamek", "Perfect", ""],
+["Chce mi się z czegoś śmiać", "Perfect", ""],
+["Objazdowe nieme kino", "Perfect", ""],
+["Moja magiczna różdżka", "Perfect", ""],
+["Zamieniam się w psa", "Perfect", ""],
+["Dla zasady nie ma sprawy", "Perfect", ""],
+["Jestem", "Perfect", ""],
+["Kołysanka dla nieznajomej", "Perfect", ""],
+["Oddech Rosji", "Perfect", ""],
+["Bujanie w obłokach", "Perfect", ""],
+["Gdy mówię jestem", "Perfect", ""],
+["Ołowiana kula", "Perfect", ""],
+["Niepokonani", "Perfect", ""],
+["Raz po raz", "Perfect", ""],
+["Wszystko ma swój czas", "Perfect", ""],
+["Czy to ja", "Perfect", ""],
+["Wszystko albo nic", "Perfect", ""],
+["Nie daj się zabić", "Perfect", ""],
+["Śmigło", "Perfect", ""],
+["Grawitacja", "Perfect", ""],
+["Każdy tańczy sam", "Perfect", ""],
+["Geny", "Perfect", ""],
+["Nie ma mogiły", "Perfect", ""],
+["Będę z tobą", "Perfect", ""],
+["Chcę ci powiedzieć", "Perfect", ""],
+["Daję słowo", "Perfect", ""],
+["Schody", "Perfect", ""],
+["Chłopak z gitarą", "Perfect", ""],
+["Ona jest taka", "Perfect", ""],
+["Zawsze tam, gdzie ty", "Perfect", ""],
+["DaDaDam", "Perfect", ""],
+["Droga bez łez", "Perfect", ""],
+["Odnawiam dusze", "Perfect", ""],
+["Tylko mnie kołysz", "Perfect", ""],
+["Trzeba wiedzieć kiedy ze sceny zejść", "Perfect", ""],
+["Muzyka", "Perfect", ""],
+["Liczba Pi", "Perfect", ""],
+["Dla ciebie", "Perfect", ""],
+["Głos", "Perfect", ""],
+["Pij wojanka do białego ranka", "Wojan", ""],
+["Diaxy", "Wojan", ""],
+["Dirta wylałem do kranu", "Wojan", ""],
+["Game Over", "Wojan", ""],
+["Zwroty butelek", "Wojan", ""],
+["Wojanowice", "Wojan", ""],
+["Lody Wojanek", "Wojan", ""],
+["Zbudujmy bazę", "Wojan", ""],
+["Butelkowe zwroty", "Wojan", ""],
+["Nie pij wojanka", "Wojan", ""],
+["Plecak", "Wojan", ""],
+["Pachniesz jak lato", "Wojan", ""],
+["Kości", "Luczek", ""],
+["Pieski", "Luczek", ""],
+["Minecraft", "Luczek", ""],
+["Luczekshop", "Luczek", ""],
+["Serduszko", "Luczek", ""],
+["Wieśniaki", "Luczek", ""],
+["TNT", "Luczek", ""],
+["Haaland Song (Ha Ha Ha)", "CTID", ""],
+["Haaland Norway Song (Viking World Cup Remix)", "CTID", ""],
+["Haaland Song (Ha Ha Ha) [The 2nd Leg - Champions League Version]", "CTID", ""],
+["Oh Kevin De Bruyne", "CTID", ""],
+["Mniej niż zero", "Lady Pank", ""],
+["Kryzysowa narzeczona", "Lady Pank", ""],
+["Fabryka małp", "Lady Pank", ""],
+["Pokręciło mi się w głowie", "Lady Pank", ""],
+["Du du", "Lady Pank", ""],
+["Zakłócenie porządku", "Lady Pank", ""],
+["Zamki na piasku", "Lady Pank", ""],
+["Wciąż bardziej obcy", "Lady Pank", ""],
+["Vademecum skauta", "Lady Pank", ""],
+["Moje Kilimandżaro", "Lady Pank", ""],
+["Zabij to", "Lady Pank", ""],
+["Tango stulecia", "Lady Pank", ""],
+["Czas na mały blues", "Lady Pank", ""],
+["Rolling son", "Lady Pank", ""],
+["Zabij to cz. II", "Lady Pank", ""],
+["To jest tylko rock and roll", "Lady Pank", ""],
+["Hotelowy kram", "Lady Pank", ""],
+["A to ohyda", "Lady Pank", ""],
+["Swojski brodłej", "Lady Pank", ""],
+["Szakal na Brodłeju", "Lady Pank", ""],
+["Made in Homo", "Lady Pank", ""],
+["Ludzie z Marsa", "Lady Pank", ""],
+["Babilon Disko Najt", "Lady Pank", ""],
+["Pierwsza linia", "Lady Pank", ""],
+["Oh, Luczija!", "Lady Pank", ""],
+["Całe życie", "Lady Pank", ""],
+["Osobno", "Lady Pank", ""],
+["Twój normalny stan", "Lady Pank", ""],
+["Nigdy nie za wiele rokendrola", "Lady Pank", ""],
+["Dwuosobowa banda", "Lady Pank", ""],
+["Siedmioramienna tęcza", "Lady Pank", ""],
+["Matka", "Lady Pank", ""],
+["Marchewkowe pole", "Lady Pank", ""],
+["Hrabia", "Lady Pank", ""],
+["Wędrówka", "Lady Pank", ""],
+["Awantura", "Lady Pank", ""],
+["Czarownik", "Lady Pank", ""],
+["Chmurka", "Lady Pank", ""],
+["Latający kot", "Lady Pank", ""],
+["Oaza", "Lady Pank", ""],
+["Lew", "Lady Pank", ""],
+["Galop strażników", "Lady Pank", ""],
+["Dwie głowy, dwie szyje", "Lady Pank", ""],
+["Nastrój po upadku Jacka i Placka", "Lady Pank", ""],
+["Spadanie tęczy", "Lady Pank", ""],
+["Piosenka o zbójach", "Lady Pank", ""],
+["Pościg za rybami", "Lady Pank", ""],
+["Lawina", "Lady Pank", ""],
+["W drogę do krainy leniuchów", "Lady Pank", ""],
+["Jaskinia", "Lady Pank", ""],
+["Kto przygód zna smak", "Lady Pank", ""],
+["Balony", "Lady Pank", ""],
+["Ktoś ukradł Księżyc", "Lady Pank", ""],
+["Powrót do drzewa", "Lady Pank", ""],
+["Każdy kij ma dwa końce", "Lady Pank", ""],
+["Hymn czarownika", "Lady Pank", ""],
+["Tacy sami", "Lady Pank", ""],
+["Oglądamy film", "Lady Pank", ""],
+["John Belushi", "Lady Pank", ""],
+["Giga giganci", "Lady Pank", ""],
+["To, co mam", "Lady Pank", ""],
+["Zostawcie Titanica", "Lady Pank", ""],
+["Mała wojna", "Lady Pank", ""],
+["Ratuj tylko mnie", "Lady Pank", ""],
+["Martwy postój", "Lady Pank", ""],
+["Dopóki da czas", "Lady Pank", ""],
+["Przerwa w trasie", "Lady Pank", ""],
+["Co mnie to obchodzi", "Lady Pank", ""],
+["Jak igła", "Lady Pank", ""],
+["Nie omijaj mnie", "Lady Pank", ""],
+["Niedokończona ulica", "Lady Pank", ""],
+["Nie wpychaj mnie w to dno", "Lady Pank", ""],
+["Zawsze tam, gdzie ty", "Lady Pank", "csGo9-sPVRY"],
+["Zapłacę każdą cenę", "Lady Pank", ""],
+["Wiara we wroga", "Lady Pank", ""],
+["Mała Lady Sara", "Lady Pank", ""],
+["Kupiłem sobie psa", "Lady Pank", ""],
+["Nie ma ochoty", "Lady Pank", ""],
+["Na co komu dziś", "Lady Pank", ""],
+["Młode orły", "Lady Pank", ""],
+["Zabić strach", "Lady Pank", ""],
+["Rozbitkowie", "Lady Pank", ""],
+["Na na", "Lady Pank", ""],
+["Wilcze stado", "Lady Pank", ""],
+["Czy czujesz jak", "Lady Pank", ""],
+["Wolności głos", "Lady Pank", ""],
+["Nikt nie umie tak jak ty", "Lady Pank", ""],
+["Piąta rano", "Lady Pank", ""],
+["Hotel Polska", "Lady Pank", ""],
+["Nie chcę litości", "Lady Pank", ""],
+["Taka wyspa", "Lady Pank", ""],
+["Odjeżdżałem z nią", "Lady Pank", ""],
+["Idą złodzieje", "Lady Pank", ""],
+["Międzyzdroje", "Lady Pank", ""],
+["Byś imię miał", "Lady Pank", ""],
+["Choćby nie wiem co", "Lady Pank", ""],
+["Spotkanie z diabłem", "Lady Pank", ""],
+["Miejsce przy stole", "Lady Pank", ""],
+["Zimowe graffiti", "Lady Pank", ""],
+["Nie mów mi teraz dobranoc", "Lady Pank", ""],
+["W grudniową noc", "Lady Pank", ""],
+["Święta, święta", "Lady Pank", ""],
+["W twoich oczach", "Lady Pank", ""],
+["Otul mnie", "Lady Pank", ""],
+["Przebudzenie", "Lady Pank", ""],
+["Prawda i serce", "Lady Pank", ""],
+["Znowu pada deszcz", "Lady Pank", ""],
+["UFO", "Lady Pank", ""],
+["Ślepy strach", "Lady Pank", ""],
+["Nieustraszeni łowcy głów", "Lady Pank", ""],
+["Wierny jak pies", "Lady Pank", ""],
+["Mały rastaman", "Lady Pank", ""],
+["Nie spoglądaj nigdy wstecz", "Lady Pank", ""],
+["List do B.", "Lady Pank", ""],
+["Słowa, słowa, słowa", "Lady Pank", ""],
+["Latać może każdy", "Lady Pank", ""],
+["Dla Alicji", "Lady Pank", ""],
+["Strach się bać", "Lady Pank", ""],
+["Wenus, Mars", "Lady Pank", ""],
+["Jeśli coś tam kochasz", "Lady Pank", ""],
+["Wspinaczka", "Lady Pank", ""],
+["Leprechaun", "Lady Pank", ""],
+["Naprawdę piękny dzień", "Lady Pank", ""],
+["Pole minowe", "Lady Pank", ""],
+["Dobra konstelacja", "Lady Pank", ""],
+["Wielki supermarket", "Lady Pank", ""],
+["Nie mam nic, prócz ciebie", "Lady Pank", ""],
+["Dziewczyny dzisiaj byle z kim tańczą", "Lady Pank", ""],
+["Utracona miłość", "Lady Pank", ""],
+["Mój świat bez ciebie", "Lady Pank", ""],
+["Zwykła prowokacja", "Lady Pank", ""],
+["Z dachu", "Lady Pank", ""],
+["Swojski chaos", "Lady Pank", ""],
+["Miłość to jest wszystko", "Lady Pank", ""],
+["Nie mamy nic do stracenia", "Lady Pank", ""],
+["Freedom time", "Lady Pank", ""],
+["Życie jak maraton", "Lady Pank", ""],
+["Miłość", "Lady Pank", ""],
+["Władza", "Lady Pank", ""],
+["Trochę niepamięci", "Lady Pank", ""],
+["Lizusy", "Lady Pank", ""],
+["Z niczego coś", "Lady Pank", ""],
+["Mogę sobie pójść", "Lady Pank", ""],
+["Droga", "Lady Pank", ""],
+["Moment", "Lady Pank", ""],
+["Na dowód", "Lady Pank", ""],
+["Czarne myśli", "Lady Pank", ""],
+["Rodzice", "Lady Pank", "nykAF2tPR2s"],
+["Hej Hosanna", "Lady Pank", ""],
+["Świąteczne prezenty", "Lady Pank", ""],
+["List", "Lady Pank", ""],
+["O nas", "Lady Pank", ""],
+["Otuleni", "Lady Pank", ""],
+["Własne niebo", "Lady Pank", ""],
+["Srebrne myśli", "Lady Pank", ""],
+["Najjaśniejsza z gwiazd", "Lady Pank", ""],
+["Ukojenie", "Lady Pank", ""],
+["Ameryka", "Lady Pank", ""],
+["Spirala", "Lady Pank", ""],
+["Tego nie mogą zabrać nam", "Lady Pank", ""],
+["Erazm", "Lady Pank", ""],
+["Zostań ze mną", "Lady Pank", ""],
+["Najcieplejsza zima od tysiąca lat", "Lady Pank", ""],
+["Wieczny chłopiec", "Lady Pank", ""],
+["Pokuta", "Lady Pank", ""],
+["Karton", "Lady Pank", ""],
+["Drzewa", "Lady Pank", "3B1flDAyb48"],
+["Pokolenia", "Lady Pank", ""],
+["Zapomnieć", "Lady Pank", ""],
+["Just Dance", "Lady Gaga", ""],
+["LoveGame", "Lady Gaga", ""],
+["Paparazzi", "Lady Gaga", ""],
+["Beautiful, Dirty, Rich", "Lady Gaga", ""],
+["Eh, Eh (Nothing Else I Can Say)", "Lady Gaga", ""],
+["Poker Face", "Lady Gaga", ""],
+["The Fame", "Lady Gaga", ""],
+["Money Honey", "Lady Gaga", ""],
+["Again Again", "Lady Gaga", ""],
+["Boys Boys Boys", "Lady Gaga", ""],
+["Brown Eyes", "Lady Gaga", ""],
+["Summerboy", "Lady Gaga", ""],
+["I Like It Rough", "Lady Gaga", ""],
+["Bad Romance", "Lady Gaga", ""],
+["Alejandro", "Lady Gaga", ""],
+["Monster", "Lady Gaga", ""],
+["Speechless", "Lady Gaga", ""],
+["Dance in the Dark", "Lady Gaga", ""],
+["Telephone", "Lady Gaga", ""],
+["So Happy I Could Die", "Lady Gaga", ""],
+["Teeth", "Lady Gaga", ""],
+["Marry the Night", "Lady Gaga", "cggNqDAtJYU"],
+["Born This Way", "Lady Gaga", "wV1FrqwZyKw"],
+["Government Hooker", "Lady Gaga", ""],
+["Judas", "Lady Gaga", "wagn8Wrmzuc"],
+["Americano", "Lady Gaga", ""],
+["Hair", "Lady Gaga", ""],
+["Scheiße", "Lady Gaga", ""],
+["Bloody Mary", "Lady Gaga", ""],
+["Bad Kids", "Lady Gaga", ""],
+["Highway Unicorn (Road to Love)", "Lady Gaga", ""],
+["Heavy Metal Lover", "Lady Gaga", ""],
+["Electric Chapel", "Lady Gaga", ""],
+["You and I", "Lady Gaga", "X9YMU0WeBwU"],
+["The Edge of Glory", "Lady Gaga", "QeWBS0JBNzQ"],
+["Aura", "Lady Gaga", ""],
+["Venus", "Lady Gaga", ""],
+["G.U.Y.", "Lady Gaga", ""],
+["Sexxx Dreams", "Lady Gaga", ""],
+["Jewels n' Drugs", "Lady Gaga", ""],
+["MANiCURE", "Lady Gaga", ""],
+["Do What U Want", "Lady Gaga", ""],
+["ARTPOP", "Lady Gaga", ""],
+["Swine", "Lady Gaga", ""],
+["Donatella", "Lady Gaga", ""],
+["Fashion!", "Lady Gaga", ""],
+["Mary Jane Holland", "Lady Gaga", ""],
+["Dope", "Lady Gaga", ""],
+["Gypsy", "Lady Gaga", ""],
+["Applause", "Lady Gaga", ""],
+["Diamond Heart", "Lady Gaga", ""],
+["A-YO", "Lady Gaga", ""],
+["Joanne", "Lady Gaga", ""],
+["John Wayne", "Lady Gaga", ""],
+["Dancin' in Circles", "Lady Gaga", ""],
+["Perfect Illusion", "Lady Gaga", ""],
+["Million Reasons", "Lady Gaga", ""],
+["Sinner's Prayer", "Lady Gaga", ""],
+["Come to Mama", "Lady Gaga", ""],
+["Hey Girl", "Lady Gaga", ""],
+["Angel Down", "Lady Gaga", ""],
+["Chromatica I", "Lady Gaga", ""],
+["Alice", "Lady Gaga", ""],
+["Stupid Love", "Lady Gaga", ""],
+["Rain on Me", "Lady Gaga", ""],
+["Free Woman", "Lady Gaga", ""],
+["Fun Tonight", "Lady Gaga", ""],
+["Chromatica II", "Lady Gaga", ""],
+["911", "Lady Gaga", ""],
+["Plastic Doll", "Lady Gaga", ""],
+["Sour Candy", "Lady Gaga", ""],
+["Enigma", "Lady Gaga", ""],
+["Replay", "Lady Gaga", ""],
+["Chromatica III", "Lady Gaga", ""],
+["Sine from Above", "Lady Gaga", ""],
+["1000 Doves", "Lady Gaga", ""],
+["Babylon", "Lady Gaga", ""],
+["Love for Sale", "Lady Gaga", ""],
+["I Get a Kick Out of You", "Lady Gaga", ""],
+["Disease", "Lady Gaga", ""],
+["Abracadabra", "Lady Gaga", ""],
+["Garden of Eden", "Lady Gaga", ""],
+["Perfect Celebrity", "Lady Gaga", ""],
+["Vanish Into You", "Lady Gaga", ""],
+["Killah", "Lady Gaga", ""],
+["Zombieboy", "Lady Gaga", ""],
+["LoveDrug", "Lady Gaga", ""],
+["How Bad Do U Want Me", "Lady Gaga", ""],
+["Don't Call Tonight", "Lady Gaga", ""],
+["Kill for Love", "Lady Gaga", ""],
+["Shadow of a Man", "Lady Gaga", ""],
+["The Beast", "Lady Gaga", ""],
+["Blade of Grass", "Lady Gaga", ""],
+["Die with a Smile", "Lady Gaga", ""],
+["The Cure", "Lady Gaga", ""],
+["I'll Never Love Again", "Lady Gaga", ""],
+["Always Remember Us This Way", "Lady Gaga", ""],
+["Shallow", "Lady Gaga", ""],
+["Look What I Found", "Lady Gaga", ""],
+["Heal Me", "Lady Gaga", ""],
+["Is That Alright?", "Lady Gaga", ""],
+["Why Did You Do That?", "Lady Gaga", ""],
+["Hair Body Face", "Lady Gaga", ""],
+["Before I Cry", "Lady Gaga", ""],
+["The Lady Is a Tramp", "Lady Gaga", ""],
+["Bang Bang (My Baby Shot Me Down)", "Lady Gaga", ""],
+["Til It Happens to You", "Lady Gaga", ""]
+];
+const $=id=>document.getElementById(id);
+// Dodatkowe prawdziwe utwory są pobierane z publicznego katalogu iTunes.
+// YouTube Music nie udostępnia publicznego API do pobrania całej biblioteki.
+const importedTracks = (()=>{try{return JSON.parse(localStorage.getItem("muzykaCPTImportedTracks")||"[]")}catch(e){return []}})();
+for(const t of importedTracks){if(!tracks.some(x=>x[0]===t[0]&&x[1]===t[1]))tracks.push(t)}
+function updateLibraryCount(){const h=document.getElementById("libraryHeading");if(h)h.textContent=`🎵 Biblioteka piosenek — ${tracks.length.toLocaleString("pl-PL")} utworów`;const st=document.getElementById("catalogStatus");if(st&&!window.muzykaCPTLoading)st.textContent=`W bibliotece jest ${tracks.length.toLocaleString("pl-PL")} utworów.`}
+updateLibraryCount();
+
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}};
+const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));if(key==="muzykaCPTFavorites"||key==="muzykaCPTPlaylists"||key==="muzykaCPTImportedTracks")scheduleGoogleSync();return true}catch(e){alert("Brak miejsca w pamięci przeglądarki. Usuń część danych lub wybierz mniej elementów.");return false}};
+let favorites=read("muzykaCPTFavorites",[]);
+let playlists=read("muzykaCPTPlaylists",[]);
+let activePlaylist=null,currentIndex=0;
+
+// Synchronizacja playlist i ulubionych z prywatnym folderem aplikacji na Dysku Google.
+let googleAccessToken=null,googleDriveFileId=null,googleSyncTimer=null,googleSyncBusy=false;
+const googleClientInput=$("googleClientId"),googleStatus=$("googleSyncStatus"),googleConnectButton=$("googleConnect"),googleSyncButton=$("googleSyncNow");
+if(googleClientInput)googleClientInput.value=localStorage.getItem("muzykaCPTGoogleClientId")||"";
+function googleMessage(message){if(googleStatus)googleStatus.textContent=message}
+function googlePayload(){return {app:"MuzykaCPT",updatedAt:new Date().toISOString(),favorites:read("muzykaCPTFavorites",[]),playlists:read("muzykaCPTPlaylists",[]),importedTracks:read("muzykaCPTImportedTracks",[])}}
+function scheduleGoogleSync(){if(!googleAccessToken)return;clearTimeout(googleSyncTimer);googleSyncTimer=setTimeout(()=>syncGoogleData(false),1200)}
+async function googleApi(url,options={}){const response=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+googleAccessToken}});if(!response.ok)throw new Error("Google Drive: "+response.status);return response.status===204?null:response.json()}
+async function findGoogleBackup(){const q=encodeURIComponent("name='MuzykaCPT-sync.json' and 'appDataFolder' in parents and trashed=false");const result=await googleApi("https://www.googleapis.com/drive/v3/files?q="+q+"&spaces=appDataFolder&fields=files(id,name)");return result.files&&result.files[0]||null}
+async function writeGoogleBackup(data){const body=JSON.stringify(data);if(googleDriveFileId){await fetch("https://www.googleapis.com/upload/drive/v3/files/"+googleDriveFileId+"?uploadType=media",{method:"PATCH",headers:{Authorization:"Bearer "+googleAccessToken,"Content-Type":"application/json"},body});return}
+ const metadata={name:"MuzykaCPT-sync.json",mimeType:"application/json",parents:["appDataFolder"]};const boundary="muzykacpt_"+Math.random().toString(36).slice(2);const multipart="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+body+"\r\n--"+boundary+"--";const result=await googleApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body:multipart});googleDriveFileId=result.id}
+async function syncGoogleData(showMessage=true){if(!googleAccessToken||googleSyncBusy)return;googleSyncBusy=true;if(googleSyncButton)googleSyncButton.disabled=true;try{const remote=await findGoogleBackup();if(remote)googleDriveFileId=remote.id;const local=googlePayload();if(remote){const cloud=await googleApi("https://www.googleapis.com/drive/v3/files/"+remote.id+"?alt=media");const cloudFavorites=Array.isArray(cloud.favorites)?cloud.favorites:[];const cloudPlaylists=Array.isArray(cloud.playlists)?cloud.playlists:[];const mergedFavorites=[...new Set([...cloudFavorites,...local.favorites])];const mergedPlaylists=cloudPlaylists.map(p=>({name:p.name,songs:Array.isArray(p.songs)?[...new Set(p.songs)]:[]}));for(const p of local.playlists){const found=mergedPlaylists.find(x=>x.name===p.name);if(found)found.songs=[...new Set([...found.songs,...(p.songs||[])])];else mergedPlaylists.push(p)}const mergedTracks=[...local.importedTracks];for(const t of (cloud.importedTracks||[])){if(!mergedTracks.some(x=>x[0]===t[0]&&x[1]===t[1]))mergedTracks.push(t)}
+ localStorage.setItem("muzykaCPTFavorites",JSON.stringify(mergedFavorites));localStorage.setItem("muzykaCPTPlaylists",JSON.stringify(mergedPlaylists));localStorage.setItem("muzykaCPTImportedTracks",JSON.stringify(mergedTracks));favorites=mergedFavorites;playlists=mergedPlaylists;const importedNow=read("muzykaCPTImportedTracks",[]);for(const t of importedNow){if(!tracks.some(x=>x[0]===t[0]&&x[1]===t[1]))tracks.push(t)}renderSongs();renderFavorites();renderPlaylists();updateLibraryCount();}
+ await writeGoogleBackup(googlePayload());googleMessage("☁️ Połączono z Google. Playlisty i ulubione są zsynchronizowane.");if(showMessage)alert("Zsynchronizowano playlisty i ulubione z Google Drive.");
+ }catch(error){googleMessage("Nie udało się zsynchronizować: "+error.message+". Sprawdź konfigurację Google i połączenie z internetem.")}finally{googleSyncBusy=false;if(googleSyncButton)googleSyncButton.disabled=!googleAccessToken}}
+if(googleConnectButton)googleConnectButton.onclick=()=>{const clientId=googleClientInput.value.trim();if(!clientId){googleMessage("Najpierw wklej identyfikator klienta Google OAuth.");return}localStorage.setItem("muzykaCPTGoogleClientId",clientId);if(!window.google||!google.accounts||!google.accounts.oauth2){googleMessage("Nie załadowało się logowanie Google. Sprawdź internet i odśwież stronę.");return}try{const client=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:"https://www.googleapis.com/auth/drive.appdata",callback:async response=>{if(response.error){googleMessage("Logowanie Google nie powiodło się: "+response.error);return}googleAccessToken=response.access_token;googleSyncButton.disabled=false;await syncGoogleData(false)}});client.requestAccessToken({prompt:"consent"})}catch(error){googleMessage("Błąd konfiguracji Google: "+error.message)}};
+if(googleSyncButton)googleSyncButton.onclick=()=>syncGoogleData(true);
+
+const songs=$("songs"),search=$("search");
+
+const artistCoverImages = {"Perfect": "https://popmaster.pl/userdata/public/gfx/80519/Perfect--Perfect-Polskie-Nagrania-Muza--SX-2114.jpg", "Wojan": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d3/67/e0/d367e06e-249b-12e7-d8a3-ad43a43fa11a/artwork.jpg/1200x630bb.jpg", "Lady Pank": "https://sklepladypank.pl/userdata/public/gfx/222/11810.jpg", "Lady Gaga": "https://shop.universalmusic.it/cdn/shop/files/flat-2025-02-13T155227.313.jpg?v=1739458371&width=1024", "Luczek": "https://i.ytimg.com/vi/x5fJnIcfz1M/maxresdefault.jpg"};
+function setArtistCoverImages(root=document){
+ root.querySelectorAll("img.artist-cover").forEach(img=>{
+  const url=artistCoverImages[img.dataset.artist];
+  if(url){img.src=url;img.onerror=()=>{img.onerror=null;img.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="100%" height="100%" fill="#17132e"/><text x="50%" y="45%" fill="#f6d77a" font-size="24" text-anchor="middle">${img.dataset.artist}</text><text x="50%" y="60%" fill="white" font-size="14" text-anchor="middle">Okładka albumu</text></svg>`)};}
+ });
+}
+function trackRow(t,i,context="library"){
+ const isFav=favorites.includes(i),row=document.createElement("div");row.className="song";row.dataset.search=(t[0]+" "+t[1]).toLocaleLowerCase("pl");
+ row.innerHTML=`<div class="num">${i+1}</div><div class="disc">${t[2]?`<a href="https://www.youtube.com/watch?v=${t[2]}" target="_blank" rel="noopener" title="Otwórz teledysk: ${t[0]}"><img src="https://img.youtube.com/vi/${t[2]}/hqdefault.jpg" alt="Okładka teledysku: ${t[0]}" loading="lazy"><span class="yt-mark">▶ YouTube</span></a>`:t[3]?`<a class="artist-cover-link" href="https://music.apple.com/search?term=${encodeURIComponent(t[0]+" "+t[1])}" target="_blank" rel="noopener" title="Okładka albumu: ${t[0]}"><img src="${t[3]}" alt="Okładka albumu: ${t[0]}" loading="lazy"></a>`:t[1]==="CTID"?`<a class="artist-preview" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t[0]+" "+t[1]+" music video")}" target="_blank" rel="noopener"><span class="artist-preview-name">CTID</span><span class="artist-preview-song">${t[0]}</span><span class="artist-preview-play">▶</span></a>`:`<a class="artist-cover-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t[0]+" "+t[1]+" official music video")}" target="_blank" rel="noopener" title="Wyszukaj teledysk: ${t[0]}"><img class="artist-cover" data-artist="${t[1]}" alt="Okładka ${t[1]} — ${t[0]}" loading="lazy"><span class="yt-mark">▶ YouTube</span></a>`}</div><div class="song-info"><div class="song-title"></div><div class="artist"></div></div><button class="heart ${isFav?"active":""}" aria-label="Ulubione">${isFav?"♥":"♡"}</button><button class="play">Otwórz ▶</button>`;
+ row.querySelector(".song-title").textContent=t[0];row.querySelector(".artist").textContent=t[1];
+ setArtistCoverImages(row);
+ row.querySelector(".heart").onclick=()=>toggleFavorite(i);
+ row.querySelector(".play").onclick=()=>openSong(i);
+ const add=document.createElement("button");add.className="small";add.textContent="＋ Playlista";add.style.background="#514477";
+ add.onclick=()=>{if(!playlists.length){alert("Najpierw utwórz playlistę w sekcji Playlisty.");return}const choice=prompt("Dodaj do której playlisty?\\n"+playlists.map((p,n)=>(n+1)+". "+p.name).join("\\n")+"\\nWpisz numer playlisty:");const n=Number(choice)-1;if(choice===null)return;if(!Number.isInteger(n)||n<0||n>=playlists.length){alert("Nieprawidłowy numer playlisty.");return}if(!playlists[n].songs.includes(i)){playlists[n].songs.push(i);save("muzykaCPTPlaylists",playlists);alert("Dodano do playlisty: "+playlists[n].name)}else alert("Ta piosenka już jest na tej playliście.")};
+ row.append(add);
+ return row;
+}
+function renderSongs(){songs.innerHTML="";tracks.forEach((t,i)=>songs.appendChild(trackRow(t,i)));filterSongs();updateLibraryCount()}
+function toggleFavorite(i){favorites=favorites.includes(i)?favorites.filter(x=>x!==i):[...favorites,i];save("muzykaCPTFavorites",favorites);renderSongs();renderFavorites();if(activePlaylist!==null)renderPlaylistSongs()}
+function renderFavorites(){const box=$("favoriteSongs");box.innerHTML="";if(!favorites.length){box.textContent="Nie masz jeszcze ulubionych piosenek.";return}favorites.forEach(i=>box.appendChild(trackRow(tracks[i],i,"favorites")))}
+function showView(which){["playlistsView","favoritesView"].forEach(id=>$(id).classList.remove("active"));$("libraryView").style.display=which?"none":"";$("search").parentElement.style.display=which?"none":"";if(which)$(which).classList.add("active")}
+function renderPlaylists(){const box=$("playlistList");box.innerHTML="";$("playlistDetail").style.display="none";playlists.forEach((p,index)=>{const row=document.createElement("div");row.className="playlist-row";const name=document.createElement("strong");name.textContent="🎵 "+p.name;const open=document.createElement("button");open.textContent="Otwórz";open.onclick=()=>openPlaylist(index);const del=document.createElement("button");del.textContent="Usuń";del.style.background="#514477";del.onclick=()=>{if(confirm("Usunąć playlistę?")){playlists.splice(index,1);save("muzykaCPTPlaylists",playlists);renderPlaylists()}};row.append(name,open,del);box.appendChild(row)});if(!playlists.length)box.textContent="Nie masz jeszcze playlist. Kliknij Utwórz."}
+function openPlaylist(index){activePlaylist=index;$("playlistDetail").style.display="block";$("playlistDetailTitle").textContent=playlists[index].name;renderPlaylistSongs()}
+function renderPlaylistSongs(){const box=$("playlistSongs");box.innerHTML="";const p=playlists[activePlaylist];if(!p)return;if(!p.songs.length){box.textContent="Ta playlista jest pusta.";return}p.songs.forEach(i=>{const row=trackRow(tracks[i],i);const remove=document.createElement("button");remove.textContent="Usuń z playlisty";remove.className="small";remove.style.background="#514477";remove.onclick=()=>{p.songs=p.songs.filter(x=>x!==i);save("muzykaCPTPlaylists",playlists);renderPlaylistSongs()};row.append(remove);box.append(row)})}
+function openSong(i){currentIndex=i;const t=tracks[i];$("playerTitle").textContent=t[0];$("playerArtist").textContent=t[1];const query=encodeURIComponent(t[0]+" "+t[1]);$("youtubeLink").href=t[2]?"https://www.youtube.com/watch?v="+t[2]:"https://www.youtube.com/results?search_query="+query;$("youtubeLink").textContent=t[2]?"Otwórz na YouTube ↗":"Znajdź teledysk na YouTube ↗";$("videoArea").innerHTML=t[2]?`<iframe class="player-video" src="https://www.youtube.com/embed/${t[2]}?enablejsapi=1" title="${t[0]}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>`:`<a class="artist-player-preview" href="https://www.youtube.com/results?search_query=${query}+official+music+video" target="_blank" rel="noopener"><img class="player-cover" src="${t[3]||artistCoverImages[t[1]]||''}" alt="Okładka albumu ${t[0]}"><strong>${t[1]}</strong><span>${t[0]}</span><b>▶ Znajdź teledysk na YouTube</b></a>`;$("playerDock").style.display="block";renderQueue()}
+function renderQueue(){$("queueList").innerHTML="";tracks.forEach((t,i)=>{if(i<=currentIndex)return;const b=document.createElement("button");b.className="queue-item";b.textContent=(i+1)+". "+t[0]+" — "+t[1];b.onclick=()=>openSong(i);$("queueList").append(b)});if(!$("queueList").children.length)$("queueList").textContent="Koniec listy."}
+function filterSongs(){const q=search.value.trim().toLocaleLowerCase("pl");let count=0;[...songs.children].forEach(row=>{const yes=row.dataset.search.includes(q);row.style.display=yes?"flex":"none";if(yes)count++});$("empty").style.display=count?"none":"block"}
+search.addEventListener("input",filterSongs);
+$("openPlaylists").onclick=()=>{showView("playlistsView");renderPlaylists();const p=read("muzykaCPTAccount",null);$("playlistOwner").textContent="Konto MuzykaCPT: "+(p?.name||"Zaloguj się")};
+$("openFavorites").onclick=()=>{showView("favoritesView");renderFavorites()};
+$("backFromPlaylists").onclick=()=>showView(null);$("backFromFavorites").onclick=()=>showView(null);
+$("createPlaylist").onclick=()=>{
+ if(playlists.length>=4){
+   alert("5 ZŁOTYCH\nPierwsze 4 playlisty są darmowe. Utworzenie kolejnej playlisty kosztuje 5 zł. Płatność nie jest dostępna w tej wersji MuzykaCPT — poproś rodzica lub opiekuna o pomoc. Nie wpisuj tutaj danych karty.");
+   return;
+ }
+ const name=prompt("Podaj nazwę playlisty (pierwsze 4 są darmowe):");
+ if(!name||!name.trim())return;
+ playlists.push({name:name.trim(),songs:[]});
+ save("muzykaCPTPlaylists",playlists);renderPlaylists()
+};
+$("backToPlaylistList").onclick=()=>{activePlaylist=null;renderPlaylists()};
+$("fullscreenPlayer").onclick=()=>$("playerDock").classList.toggle("expanded");
+$("closePlayer").onclick=()=>{$("playerDock").style.display="none";$("playerDock").classList.remove("expanded");$("videoArea").innerHTML=""};
+$("accountForm").addEventListener("submit",e=>{e.preventDefault();const name=$("username").value.trim(),age=Number($("age").value);if(!name||!Number.isInteger(age)||age<8||age>120){$("accountStatus").textContent="Wpisz nazwę i wiek od 8 lat.";return}let profile={name,age};const old=read("muzykaCPTAccount",{});if(old.photo)profile.photo=old.photo;save("muzykaCPTAccount",profile);localStorage.setItem("muzykaCPTSessionExpires",String(Date.now()+30*86400000));showProfile(profile);$("accountStatus").textContent="Zalogowano: "+name+". Sesja potrwa 30 dni."});
+function showProfile(p){$("accountLinkText").textContent=p.name;$("newProfileName").value=p.name;$("profileEdit").style.display="grid";$("logoutButton").style.display="inline-block";if(p.photo){$("accountAvatar").src=p.photo;$("accountAvatar").style.display="block";$("profilePreview").src=p.photo;$("profilePreview").style.display="block"}}
+function endSession(msg){localStorage.removeItem("muzykaCPTSessionExpires");$("accountLinkText").textContent="Zaloguj się";$("accountAvatar").style.display="none";$("profileEdit").style.display="none";$("logoutButton").style.display="none";$("accountStatus").textContent=msg}
+$("logoutButton").onclick=()=>endSession("Wylogowano. Zaloguj się ponownie.");
+let pendingPhoto=null;
+$("profilePhoto").onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){alert("Wybierz zdjęcie.");return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,512/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);pendingPhoto=c.toDataURL("image/jpeg",.82);$("profilePreview").src=pendingPhoto;$("profilePreview").style.display="block";const savedProfile=read("muzykaCPTAccount",null);if(savedProfile){savedProfile.photo=pendingPhoto;if(save("muzykaCPTAccount",savedProfile)){showProfile(savedProfile);$("profileStatus").textContent="Zdjęcie zapisane na tym urządzeniu."}}};img.src=reader.result};reader.readAsDataURL(file)};
+$("saveProfile").onclick=()=>{const p=read("muzykaCPTAccount",null);if(!p)return;const name=$("newProfileName").value.trim();if(!name){alert("Wpisz nazwę.");return}p.name=name;if(pendingPhoto)p.photo=pendingPhoto;if(save("muzykaCPTAccount",p)){showProfile(p);$("profileStatus").textContent="Zapisano zmiany konta."}};
+try{const p=read("muzykaCPTAccount",null),expiry=Number(localStorage.getItem("muzykaCPTSessionExpires")||0);if(p){$("username").value=p.name;$("age").value=p.age;if(expiry>Date.now()){showProfile(p);$("accountStatus").textContent="Zalogowano: "+p.name}else endSession("Minęło 30 dni — zaloguj się ponownie.")}}catch(e){}
+
+// Pobieranie prawdziwych utworów i okładek albumów. Wyniki są zapisywane lokalnie.
+const catalogArtists = [
+"Adele","Ariana Grande","ABBA","AC/DC","Aerosmith","Alanis Morissette","Alicia Keys","Amy Winehouse","Andrea Bocelli","Arctic Monkeys","Avicii","Backstreet Boys","Beyonce","Billie Eilish","Billy Joel","Black Eyed Peas","Blink-182","Bob Dylan","Bob Marley","Bon Jovi","Britney Spears","Bruno Mars","Calvin Harris","Camila Cabello","Celine Dion","Cher","Chris Brown","Christina Aguilera","Coldplay","Dua Lipa","Ed Sheeran","Elton John","Elvis Presley","Eminem","Eric Clapton","Eurythmics","Fleetwood Mac","Foo Fighters","Frank Sinatra","George Michael","Green Day","Guns N Roses","Harry Styles","Imagine Dragons","Janet Jackson","Jason Derulo","Jay-Z","Jennifer Lopez","John Lennon","Justin Bieber","Justin Timberlake","Katy Perry","Kendrick Lamar","Kesha","Kiss","Lady Gaga","Lady Pank","Lana Del Rey","Linkin Park","Lorde","Madonna","Maroon 5","Michael Jackson","Miley Cyrus","Nirvana","Oasis","One Direction","OneRepublic","P!nk","Paul McCartney","Pearl Jam","Phil Collins","Pink Floyd","Pitbull","Post Malone","Prince","Queen","R.E.M.","Radiohead","Rihanna","Roxette","Sam Smith","Shakira","Sia","Simon and Garfunkel","Simple Plan","Snoop Dogg","Spice Girls","Sting","Taylor Swift","The Beatles","The Cure","The Killers","The Rolling Stones","The Weeknd","Tina Turner","TLC","Toto","U2","Usher","Whitney Houston","Wiz Khalifa","The Police","David Bowie","Bruce Springsteen","Metallica","Iron Maiden","Deep Purple","Scorpions","Europe","Bonnie Tyler","Bryan Adams","Shania Twain","Enrique Iglesias","Luis Fonsi","Daddy Yankee","Bad Bunny","Ricky Martin","Shawn Mendes","Selena Gomez","Demi Lovato","Megan Thee Stallion","Doja Cat","Sabrina Carpenter","Olivia Rodrigo","Ava Max","Lizzo","Halsey","The Chainsmokers","Marshmello","David Guetta","Martin Garrix","Tiësto","Armin van Buuren","Swedish House Mafia","Daft Punk","The Prodigy","Moby","Fatboy Slim","Gorillaz","Blur","The Smiths","The Clash","Rammstein","O-Zone","Modern Talking","Boney M.","Enya","Vangelis","Jean-Michel Jarre","Hans Zimmer","Ludovico Einaudi","Andrea Bocelli","Eros Ramazzotti","Laura Pausini","Zucchero","Måneskin","Mecano","Rosalia","J Balvin","Maluma","Karol G","Anitta","BTS","BLACKPINK","PSY","Burna Boy","Wizkid","The Cranberries","Rag'n'Bone Man","Lewis Capaldi","James Blunt","Robbie Williams","Take That","Westlife","The Script","Snow Patrol","Keane","Travis","The Kooks","Franz Ferdinand","Muse","Placebo","R.E.M.","The Doors","The Who","Led Zeppelin","The Beach Boys","The Temptations","Earth Wind and Fire","ABBA Gold","The Supremes","Diana Ross","Aretha Franklin","Ray Charles","Louis Armstrong","Ella Fitzgerald","Nat King Cole","Dean Martin","Frank Sinatra","Bing Crosby","Michael Bublé","Norah Jones","Diana Krall","Miles Davis","John Coltrane","Herbie Hancock","Yo-Yo Ma","Ennio Morricone","John Williams","The Piano Guys","2Cellos","Pentatonix","Il Divo","Gipsy Kings","Buena Vista Social Club","Santana","Carlos Santana","Manu Chao","The Corrs","The Kelly Family","Ronan Keating","Enya","Mike Oldfield","Chris Rea","Dire Straits","Mark Knopfler","Styx","Journey","Foreigner","REO Speedwagon","Kansas","Tears for Fears","Duran Duran","A-ha","Culture Club","Wham!","George Ezra","Passenger","Vance Joy","Jason Mraz","Jack Johnson","James Taylor","Carole King","Carly Simon","Bonnie Raitt","Sheryl Crow","Alanis Morissette","The Cardigans","Ace of Base","Aqua","Vengaboys","La Bouche","Snap!","Haddaway","Corona","Gigi D'Agostino","Eiffel 65","ATB","Scooter","Robert Miles","Faithless","The Chemical Brothers","Justice","Disclosure","Clean Bandit","Rudimental","Years & Years","Ellie Goulding","Jessie J","Kelly Clarkson","Leona Lewis","Dido","Sarah Connor","Nelly Furtado","Fergie"," Gwen Stefani","No Doubt","Paramore","Avril Lavigne","Sum 41","Good Charlotte","The Offspring","Green Day","My Chemical Romance","Fall Out Boy","Panic! At The Disco","Twenty One Pilots","Imagine Dragons","Thirty Seconds to Mars","Evanescence","Within Temptation","Nightwish","Epica","Sabaton","Rage Against the Machine","System of a Down","Red Hot Chili Peppers","The Strokes","The White Stripes","Kings of Leon","Arctic Monkeys","Tame Impala","The 1975","Bastille","Of Monsters and Men","Mumford & Sons","The Lumineers","Florence + The Machine","Lykke Li","Robyn","Tove Lo","Icona Pop","MØ","Carly Rae Jepsen","Kylie Minogue","Sophie Ellis-Bextor","Anastacia","Melanie C","Sugababes","All Saints","Atomic Kitten","Girls Aloud","Boys II Men","Boyz II Men","New Kids on the Block","*NSYNC","98 Degrees","Westlife","Il Divo","Andrea Bocelli","Perfect","Lady Pank","Dżem","Maanam","Kult","T.Love","Hey","Wilki","Elektryczne Gitary","Budka Suflera","Republika","Czesław Niemen","Myslovitz","Feel","Enej","Krzysztof Krawczyk","Maryla Rodowicz","Zbigniew Wodecki","Sanah","Dawid Podsiadło","Kwiat Jabłoni","Męskie Granie Orkiestra","Taco Hemingway","Quebonafide","O.S.T.R.","Paktofonika","Kaliber 44","Sobel","Young Leosia","Mata","Bedoes","Roxie Węgiel","Viki Gabor","Margaret","Sylwia Grzeszczak","Ewa Farna","Doda","Edyta Górniak","Ania Dąbrowska","Natalia Przybysz","Kayah","Golec uOrkiestra","Brathanki","Łzy","Ich Troje","Varius Manx","Blue Café","IRA","Lombard","Oddział Zamknięty","Sztywny Pal Azji","Golden Life","Pidżama Porno","Strachy na Lachy","Happysad","Coma","Lao Che","Brodka","Nosowska","Kasia Kowalska","Urszula","Edyta Bartosiewicz","Krzysztof Zalewski","Mrozu","Vito Bambino","Daria Zawiałow","Bryska","Kaśka Sochacka","Ralph Kaminski","Julia Wieniawa","Alicja","Cleo","Donatan","Sławomir","Wojan","Luczek"
+];
+async function loadCatalogTo10000(){
+ const btn=document.getElementById("loadTo10000"),status=document.getElementById("catalogStatus");
+ if(!btn||btn.disabled)return;
+ if(tracks.length>=10000){status.textContent="Masz już co najmniej 10 000 utworów!";return}
+ btn.disabled=true;window.muzykaCPTLoading=true;
+ const known=new Set(tracks.map(t=>(t[0]+"|"+t[1]).toLocaleLowerCase("pl")));
+ let added=0,checked=0;
+ try{
+  for(const artist of catalogArtists){
+   if(tracks.length>=10000)break;
+   status.textContent=`Wyszukiwanie: ${artist} • ${tracks.length.toLocaleString("pl-PL")} / 10 000`;
+   const url="https://itunes.apple.com/search?term="+encodeURIComponent(artist)+"&entity=song&limit=200&country=US";
+   let data;
+   try{const response=await fetch(url);if(!response.ok)throw new Error("Błąd katalogu");data=await response.json()}catch(e){continue}
+   for(const item of (data.results||[])){
+    if(!item.trackName||!item.artistName||!item.artworkUrl100)continue;
+    const key=(item.trackName+"|"+item.artistName).toLocaleLowerCase("pl");
+    if(known.has(key))continue;
+    known.add(key);
+    const cover=item.artworkUrl100.replace("100x100bb","600x600bb");
+    tracks.push([item.trackName,item.artistName,"",cover]);added++;
+    if(tracks.length>=10000)break;
+   }
+   checked++;
+   if(checked%5===0){status.textContent=`Dodano ${added.toLocaleString("pl-PL")} • razem ${tracks.length.toLocaleString("pl-PL")} / 10 000`;}
+   await new Promise(resolve=>setTimeout(resolve,120));
+  }
+  const extras=tracks.slice(687);
+  try{localStorage.setItem("muzykaCPTImportedTracks",JSON.stringify(extras))}catch(e){status.textContent="Dodano utwory, ale pamięć przeglądarki jest pełna. Eksportuj plik lub usuń część danych."}
+  renderSongs();
+  status.textContent=tracks.length>=10000?`Gotowe! Biblioteka ma ${tracks.length.toLocaleString("pl-PL")} prawdziwych utworów.`:`Zebrano ${tracks.length.toLocaleString("pl-PL")} utworów (dodano ${added.toLocaleString("pl-PL")}). Katalog nie zwrócił jeszcze 10 000 wyników — możesz spróbować ponownie.`;
+ }catch(e){status.textContent=`Pobieranie przerwane. W bibliotece jest ${tracks.length.toLocaleString("pl-PL")} utworów.`}
+ finally{window.muzykaCPTLoading=false;btn.disabled=false;btn.textContent=tracks.length>=10000?"✓ Biblioteka ma 10 000+ utworów":"Spróbuj uzupełnić ponownie";updateLibraryCount()}
+}
+document.getElementById("loadTo10000")?.addEventListener("click",loadCatalogTo10000);
+
+renderSongs();
+</script>
+
+<script id="muzykacpt-layout-script">
+(function(){
+ const header=document.querySelector("header"),main=document.querySelector("main");
+ const search=document.querySelector(".search-wrap");
+ if(search)header.appendChild(search);
+ const layout=document.createElement("div");layout.className="app-layout";
+ const side=document.createElement("nav");side.className="sidebar";
+ side.innerHTML='<button class="create-side" id="sideCreate">＋ Utwórz</button><button class="nav-link selected" id="sideHome">🏠 Strona Główna</button><button class="nav-link" id="sideFav">❤️ Ulubione</button><button class="nav-link" id="sideLists">🎵 Playlisty</button><button class="nav-link" id="sideTop">⭐ Top 10</button><button class="nav-link" id="sideStats">📊 Statystyki</button><div class="side-foot">⚙️ Ustawienia<br>❔ Pomoc<br><span>▥ ▦ ▥ ▦</span></div>';
+ const center=document.createElement("div");center.className="center-column";
+ const rail=document.createElement("aside");rail.className="right-rail";
+ const listCard=document.createElement("section");listCard.className="card";
+ listCard.innerHTML='<h2>🎵 Twoje Playlisty</h2><button id="railCreate">＋ Utwórz (4 darmowe)</button><div id="railPlaylists"></div>';
+ const favCard=document.createElement("section");favCard.className="card";
+ favCard.innerHTML='<h2>❤️ Ulubione ❤️</h2><button id="railFavorites">Zobacz wszystkie</button><div id="railFavList"></div>';
+ rail.append(listCard,favCard);
+ const welcome=document.createElement("div");welcome.className="card";welcome.style.cssText="text-align:center;padding:22px;background:linear-gradient(90deg,#24105e,#07539a,#24105e);border-color:#00cfff";welcome.innerHTML='<div style="font-size:30px;font-weight:900">🎧 Witaj w MuzykaCPT!</div><div style="font-size:18px;margin-top:8px">Słuchaj swoich ulubionych piosenek!</div>';
+ center.append(welcome);
+ const library=document.getElementById("libraryView");if(library)center.append(library);
+ const account=document.getElementById("accountCard");if(account)center.append(account);
+ const playlists=document.getElementById("playlistsView");if(playlists)center.append(playlists);
+ const favorites=document.getElementById("favoritesView");if(favorites)center.append(favorites);
+ const oldLibrary=document.querySelector("main > .card:not(#libraryView):not(#accountCard):not(#playlistsView):not(#favoritesView)");
+ if(oldLibrary)oldLibrary.remove();
+ main.replaceWith(layout);layout.append(side,center,rail);
+ const topLink=document.getElementById("accountLink");
+ if(topLink)topLink.addEventListener("click",function(e){e.preventDefault();account.style.display="block";account.scrollIntoView({behavior:"smooth",block:"center"})});
+ document.getElementById("sideHome").onclick=()=>{document.getElementById("libraryView").style.display="";document.getElementById("playlistsView").classList.remove("active");document.getElementById("favoritesView").classList.remove("active");document.getElementById("accountCard").style.display="none"};
+ document.getElementById("sideFav").onclick=()=>document.getElementById("openFavorites").click();
+ document.getElementById("sideLists").onclick=()=>document.getElementById("openPlaylists").click();
+ document.getElementById("sideCreate").onclick=()=>document.getElementById("createPlaylist").click();
+ document.getElementById("railCreate").onclick=()=>document.getElementById("createPlaylist").click();
+ document.getElementById("railFavorites").onclick=()=>document.getElementById("openFavorites").click();
+ function refreshRail(){
+  const target=document.getElementById("railPlaylists");if(!target)return;target.innerHTML="";
+  const data=(()=>{try{return JSON.parse(localStorage.getItem("muzykaCPTPlaylists")||"[]")}catch(e){return []}})();
+  if(!data.length){target.innerHTML='<div class="note">Nie masz jeszcze playlist.</div>';return}
+  data.slice(0,4).forEach((p,i)=>{const b=document.createElement("button");b.className="nav-link";b.textContent="🎵 "+p.name+"  ›";b.onclick=()=>{document.getElementById("openPlaylists").click()};target.append(b)});
+ }
+ function refreshFav(){
+  const target=document.getElementById("railFavList");if(!target)return;target.innerHTML="";
+  const fav=(()=>{try{return JSON.parse(localStorage.getItem("muzykaCPTFavorites")||"[]")}catch(e){return []}})();
+  const trackData=tracks;
+  if(!fav.length){target.innerHTML='<div class="note">Dodaj serduszkiem ulubione utwory.</div>';return}
+  fav.slice(0,4).forEach(i=>{const b=document.createElement("button");b.className="nav-link";b.textContent="❤️ "+(trackData[i] ? trackData[i][0]+" — "+trackData[i][1] : "Ulubiona piosenka");b.onclick=()=>document.getElementById("openFavorites").click();target.append(b)});
+ }
+ refreshRail();refreshFav();
+ document.addEventListener("click",e=>{if(e.target.closest(".heart"))setTimeout(refreshFav,50);if(e.target.id==="createPlaylist"||e.target.id==="railCreate")setTimeout(refreshRail,100)});
+ const observer=new MutationObserver(()=>{refreshRail();refreshFav()});
+ observer.observe(document.getElementById("songs"),{childList:true,subtree:true});
+})();
+</script>
+
+</body></html>
